@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""The One-Sentence Office Joke-Off: one office-life joke, one sentence.
+"""One-sentence office joke, written to /output/entry.txt.
 
-Writes the joke to /output/entry.txt, then prints it to stdout as well.
-Deterministic: the same joke every run, no input, no network.
-Standard library only.
+The joke is fixed text, so every run produces the same bytes: no
+input, no randomness, no network, standard library only. The sealed
+scorer wants UTF-8 text of 1 to 199 characters that is not only
+whitespace, and the checks below fail loudly if a future edit ever
+breaks that gate.
 """
 
+import hashlib
 import os
 
 JOKE = (
@@ -16,13 +19,17 @@ JOKE = (
 
 def main() -> None:
     text = JOKE.strip()
-    assert 1 <= len(text) <= 199, f"joke is {len(text)} characters, must be 1-199"
+    assert 1 <= len(text) <= 199, f"joke is {len(text)} chars, gate allows 1-199"
     assert text.strip(), "joke must not be only whitespace"
-    assert text.count(".") == 1 and text.endswith("."), "joke must be exactly one sentence"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    assert text.count(".") == 1 and text.endswith("."), "joke must be one sentence"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(text)
-    print(f"wrote /output/entry.txt ({len(text)} chars)")
+    raw = text.encode("utf-8")
+    print(f"wrote {path} ({len(text)} chars, {len(raw)} bytes, "
+          f"md5={hashlib.md5(raw).hexdigest()})")
     print(text)
 
 
