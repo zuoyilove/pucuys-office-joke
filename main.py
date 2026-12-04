@@ -12,24 +12,26 @@ import hashlib
 import os
 
 JOKE = (
-    "I finally reached inbox zero, and my boss emailed the whole "
-    "company to congratulate me, which put me straight back to one."
+    "I finally reached inbox zero, and my boss "
+    "emailed the whole company to congratulate me, "
+    "which put me straight back to one."
 )
 
 
 def main() -> None:
     text = JOKE.strip()
-    assert 1 <= len(text) <= 199, f"joke is {len(text)} chars, gate allows 1-199"
-    assert text.strip(), "joke must not be only whitespace"
-    assert text.count(".") == 1 and text.endswith("."), "joke must be one sentence"
+    assert 1 <= len(text) <= 199, f"entry is {len(text)} chars, gate is 1-199"
+    assert text.strip(), "entry must not be only whitespace"
+    assert text.count(".") == 1 and text.endswith("."), "entry must be a single sentence"
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     raw = text.encode("utf-8")
-    print(f"wrote {path} ({len(text)} chars, {len(raw)} bytes, "
-          f"md5={hashlib.md5(raw).hexdigest()})")
+    digest = hashlib.md5(raw).hexdigest()
+    print(f"entry -> {path}")
+    print(f"chars={len(text)} bytes={len(raw)} md5={digest}")
     print(text)
 
 
